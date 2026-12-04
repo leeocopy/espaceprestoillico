@@ -1,26 +1,173 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Presto Illico — Charte Graphique Officielle (Édition 2026)
+ * Vert Illico: #B4E728 | Anthracite: #1C1B19 | Noir profond: #0F1113
+ * Menthe: #EAF5D3 | Crème: #F6F4EC | Gris texte: #5F6368
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --presto-vert: #b4e728;
+  --presto-vert-hover: #a2d41e;
+  --presto-anthracite: #1c1b19;
+  --presto-noir: #0f1113;
+  --presto-menthe: #eaf5d3;
+  --presto-creme: #f6f4ec;
+  --presto-gris: #5f6368;
+
+  --radius: 0.75rem;
+
+  /* Light Mode — Fond Crème (#F6F4EC), cartes blanches, texte Anthracite (#1C1B19) */
+  --background: #f6f4ec;
+  --foreground: #1c1b19;
+  --card: #ffffff;
+  --card-foreground: #1c1b19;
+  --popover: #ffffff;
+  --popover-foreground: #1c1b19;
+
+  /* WCAG 11.8:1 — Anthracite sur Vert Illico */
+  --primary: #b4e728;
+  --primary-foreground: #1c1b19;
+
+  --secondary: #eaf5d3;
+  --secondary-foreground: #1c1b19;
+
+  --muted: #edeae0;
+  --muted-foreground: #5f6368;
+
+  --accent: #eaf5d3;
+  --accent-foreground: #1c1b19;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2dfd3;
+  --input: #dcd8ca;
+  --ring: #b4e728;
+
+  /* Sidebar — Anthracite (#1C1B19) + texte Menthe (#EAF5D3) = WCAG 15.2:1 */
+  --sidebar: #1c1b19;
+  --sidebar-foreground: #eaf5d3;
+  --sidebar-primary: #b4e728;
+  --sidebar-primary-foreground: #1c1b19;
+  --sidebar-accent: #2a2926;
+  --sidebar-accent-foreground: #eaf5d3;
+  --sidebar-border: #2e2d2a;
+  --sidebar-ring: #b4e728;
+
+  /* Charts */
+  --chart-1: #b4e728;
+  --chart-2: #1c1b19;
+  --chart-3: #eaf5d3;
+  --chart-4: #5f6368;
+  --chart-5: #84cc16;
+}
+
+.dark {
+  /* Dark Mode — Noir profond (#0F1113), cartes Anthracite (#1C1B19), texte Menthe (#EAF5D3) */
+  --background: #0f1113;
+  --foreground: #eaf5d3;
+  --card: #1c1b19;
+  --card-foreground: #eaf5d3;
+  --popover: #1c1b19;
+  --popover-foreground: #eaf5d3;
+
+  --primary: #b4e728;
+  --primary-foreground: #1c1b19;
+
+  --secondary: #262522;
+  --secondary-foreground: #eaf5d3;
+
+  --muted: #242320;
+  --muted-foreground: #a5aaa0;
+
+  --accent: #272f18;
+  --accent-foreground: #b4e728;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #2c2b28;
+  --input: #2c2b28;
+  --ring: #b4e728;
+
+  --sidebar: #151412;
+  --sidebar-foreground: #eaf5d3;
+  --sidebar-primary: #b4e728;
+  --sidebar-primary-foreground: #1c1b19;
+  --sidebar-accent: #242320;
+  --sidebar-accent-foreground: #eaf5d3;
+  --sidebar-border: #262522;
+  --sidebar-ring: #b4e728;
+
+  --chart-1: #b4e728;
+  --chart-2: #eaf5d3;
+  --chart-3: #84cc16;
+  --chart-4: #94a3b8;
+  --chart-5: #f6f4ec;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-presto-vert: var(--presto-vert);
+  --color-presto-anthracite: var(--presto-anthracite);
+  --color-presto-noir: var(--presto-noir);
+  --color-presto-menthe: var(--presto-menthe);
+  --color-presto-creme: var(--presto-creme);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --font-sans: var(--font-montserrat), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Signature dot-grid background (Charte Graphique p.13) */
+.presto-dots {
+  background-image: radial-gradient(rgba(180, 231, 40, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
 }

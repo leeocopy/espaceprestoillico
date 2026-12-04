@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  COMMERCIAL
+}
+
+enum ClientStatus {
+  PROSPECT
+  INTERESSE
+  RDV_FIXE
+  DEVIS_ENVOYE
+  SIGNE_PAYE
+  REFUSE
+}
+
+enum TaskStatus {
+  A_FAIRE
+  EN_COURS
+  EN_REVISION
+  TERMINE
+}
+
+enum Priority {
+  BASSE
+  MOYENNE
+  HAUTE
+  URGENTE
+}
+
+enum CommissionType {
+  PERCENTAGE
+  FIXED
+}
+
+enum CommissionStatus {
+  PENDING
+  PAID
+}
+
+model User {
+  id              String          @id @default(cuid())
+  name            String
+  email           String          @unique
+  password        String
+  phone           String?
+  role            Role            @default(COMMERCIAL)
+  commissionType  CommissionType  @default(PERCENTAGE)
+  commissionValue Float           @default(10.0) // e.g., 10% or 500 MAD
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  leadsCreated    Client[]        @relation("CommercialLeads")
+  rdvsAssigned    Appointment[]   @relation("AdminAppointments")
+  tasksAssigned   Task[]          @relation("AdminTasks")
+  commissions     Commission[]
+  notifications   Notification[]
+}
+
+model Client {
+  id              String          @id @default(cuid())
+  companyName     String
+  contactName     String?
+  phone           String
+  email           String?
+  city            String?
+  serviceNeeded   String?
+  dealAmount      Float           @default(0)
+  status          ClientStatus    @default(PROSPECT)
+  driveFolderId   String?
+  driveFolderUrl  String?
+  figmaUrl        String?
+  websiteUrl      String?
+  notes           String?
+
+  commercialId    String
+  commercial      User            @relation("CommercialLeads", fields: [commercialId], references: [id])
+
+  appointments    Appointment[]
+  tasks           Task[]
+  assets          ClientAsset[]
+  commission      Commission?
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model ClientAsset {
+  id          String   @id @default(cuid())
+  name        String
+  fileType    String   // LOGO, PDF, DEVIS, CONTRACT, OTHER
+  driveFileId String?
+  fileUrl     String
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model Appointment {
+  id              String   @id @default(cuid())
+  title           String
+  date            DateTime
+  meetingType     String   // CALL, MEET, IN_PERSON
+  notes           String?
+  completed       Boolean  @default(false)
+
+  clientId        String
+  client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  assignedAdminId String
+  assignedAdmin   User     @relation("AdminAppointments", fields: [assignedAdminId], references: [id])
+
+  createdAt       DateTime @default(now())
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus @default(A_FAIRE)
+  priority    Priority   @default(MOYENNE)
+  dueDate     DateTime?
+
+  clientId    String
+  client      Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  assigneeId  String?
+  assignee    User?      @relation("AdminTasks", fields: [assigneeId], references: [id])
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Commission {
+  id           String           @id @default(cuid())
+  amount       Float
+  status       CommissionStatus @default(PENDING)
+  paidAt       DateTime?
+
+  clientId     String           @unique
+  client       Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  commercialId String
+  commercial   User             @relation(fields: [commercialId], references: [id])
+
+  createdAt    DateTime         @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
