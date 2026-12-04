@@ -95,7 +95,7 @@ export function LoginClient({ users }: { users: SafeUser[] }) {
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="youssef@prestoillico.com"
+                    placeholder="abdelghafour@prestoillico.com"
                     required
                   />
                 </div>

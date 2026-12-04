@@ -18,12 +18,12 @@ async function main() {
   const commercialPassword = await bcrypt.hash("PrestoSales2025!", 10);
 
   // 1. Seed the 3 Co-Founders (SUPER_ADMIN)
-  const youssef = await prisma.user.upsert({
-    where: { email: "youssef@prestoillico.com" },
+  const abdelghafour = await prisma.user.upsert({
+    where: { email: "abdelghafour@prestoillico.com" },
     update: {},
     create: {
-      name: "Youssef Benali",
-      email: "youssef@prestoillico.com",
+      name: "Abdelghafour",
+      email: "abdelghafour@prestoillico.com",
       password: adminPassword,
       phone: "+212661000001",
       role: Role.SUPER_ADMIN,
@@ -32,12 +32,12 @@ async function main() {
     },
   });
 
-  const karim = await prisma.user.upsert({
-    where: { email: "karim@prestoillico.com" },
+  const nourdine = await prisma.user.upsert({
+    where: { email: "nourdine@prestoillico.com" },
     update: {},
     create: {
-      name: "Karim El Idrissi",
-      email: "karim@prestoillico.com",
+      name: "Nourdine",
+      email: "nourdine@prestoillico.com",
       password: adminPassword,
       phone: "+212661000002",
       role: Role.SUPER_ADMIN,
@@ -46,12 +46,12 @@ async function main() {
     },
   });
 
-  const amine = await prisma.user.upsert({
-    where: { email: "amine@prestoillico.com" },
+  const otman = await prisma.user.upsert({
+    where: { email: "otman@prestoillico.com" },
     update: {},
     create: {
-      name: "Amine Tazi",
-      email: "amine@prestoillico.com",
+      name: "Otman",
+      email: "otman@prestoillico.com",
       password: adminPassword,
       phone: "+212661000003",
       role: Role.SUPER_ADMIN,
@@ -246,7 +246,7 @@ async function main() {
         notes: "Présenter 2 références hôtelières + estimation délais.",
         completed: false,
         clientId: riadZitoun.id,
-        assignedAdminId: youssef.id,
+        assignedAdminId: abdelghafour.id,
       },
       {
         title: "Appel de closing — Bistro Le Comptoir",
@@ -255,7 +255,7 @@ async function main() {
         notes: "Clarifier l'option shooting photo incluse dans le pack.",
         completed: false,
         clientId: bistroComptoir.id,
-        assignedAdminId: karim.id,
+        assignedAdminId: nourdine.id,
       },
       {
         title: "Kick-off projet — Clinique Dentaire Anfa",
@@ -264,7 +264,7 @@ async function main() {
         notes: "Récupération des photos de la clinique et validation arborescence.",
         completed: true,
         clientId: cliniqueAnfa.id,
-        assignedAdminId: amine.id,
+        assignedAdminId: otman.id,
       },
     ],
   });
@@ -279,7 +279,7 @@ async function main() {
         priority: Priority.HAUTE,
         dueDate: daysFromNow(2),
         clientId: maisonAtlas.id,
-        assigneeId: karim.id,
+        assigneeId: nourdine.id,
       },
       {
         title: "Intégration Next.js & formulaire WhatsApp",
@@ -288,7 +288,7 @@ async function main() {
         priority: Priority.MOYENNE,
         dueDate: daysFromNow(5),
         clientId: maisonAtlas.id,
-        assigneeId: youssef.id,
+        assigneeId: abdelghafour.id,
       },
       {
         title: "Optimisation SEO & balises OpenGraph",
@@ -297,7 +297,7 @@ async function main() {
         priority: Priority.MOYENNE,
         dueDate: daysFromNow(1),
         clientId: maisonAtlas.id,
-        assigneeId: amine.id,
+        assigneeId: otman.id,
       },
       {
         title: "Création dossier Google Drive & charte",
@@ -306,7 +306,7 @@ async function main() {
         priority: Priority.BASSE,
         dueDate: daysAgo(12),
         clientId: maisonAtlas.id,
-        assigneeId: amine.id,
+        assigneeId: otman.id,
       },
       {
         title: "Configurer le module de prise de RDV en ligne",
@@ -315,7 +315,7 @@ async function main() {
         priority: Priority.URGENTE,
         dueDate: daysFromNow(3),
         clientId: cliniqueAnfa.id,
-        assigneeId: youssef.id,
+        assigneeId: abdelghafour.id,
       },
       {
         title: "Design identité visuelle & cartes de visite",
@@ -324,7 +324,7 @@ async function main() {
         priority: Priority.HAUTE,
         dueDate: daysFromNow(4),
         clientId: cliniqueAnfa.id,
-        assigneeId: karim.id,
+        assigneeId: nourdine.id,
       },
     ],
   });
@@ -356,21 +356,21 @@ async function main() {
         message: "Mehdi Alaoui a planifié un RDV Google Meet avec Riad Zitoun Luxury.",
         read: false,
         link: "/appointments",
-        userId: youssef.id,
+        userId: abdelghafour.id,
       },
       {
         title: "Nouvelle tâche urgente",
         message: "Configurer le module de prise de RDV en ligne (Clinique Dentaire Anfa).",
         read: false,
         link: "/tasks",
-        userId: youssef.id,
+        userId: abdelghafour.id,
       },
       {
         title: "Appel de closing à venir",
         message: "RDV téléphonique avec Bistro Le Comptoir dans 2 jours.",
         read: false,
         link: "/appointments",
-        userId: karim.id,
+        userId: nourdine.id,
       },
       {
         title: "Commission enregistrée 🎉",
@@ -390,7 +390,7 @@ async function main() {
   });
 
   console.log("✅ Presto Illico seed completed successfully!");
-  console.log("   Co-Founders (SUPER_ADMIN): youssef@prestoillico.com, karim@prestoillico.com, amine@prestoillico.com / PrestoAdmin2025!");
+  console.log("   Co-Founders (SUPER_ADMIN): abdelghafour@prestoillico.com, nourdine@prestoillico.com, otman@prestoillico.com / PrestoAdmin2025!");
   console.log("   Commerciaux (COMMERCIAL):  salma@prestoillico.com, mehdi@prestoillico.com / PrestoSales2025!");
 }
 

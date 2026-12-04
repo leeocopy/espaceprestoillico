@@ -48,7 +48,7 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
 export async function requireUser(allowedRole?: Role): Promise<SafeUser> {
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    redirect("/login?expired=1");
   }
   if (allowedRole && user.role !== allowedRole) {
     redirect(user.role === "SUPER_ADMIN" ? "/admin" : "/commercial");

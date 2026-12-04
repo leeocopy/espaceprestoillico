@@ -25,8 +25,15 @@ function parseSessionEdge(
 }
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
   const session = parseSessionEdge(request.cookies.get(SESSION_COOKIE)?.value);
+
+  // Clear stale/expired cookie cleanly on /login?expired=1
+  if (pathname === "/login" && searchParams.get("expired") === "1") {
+    const response = NextResponse.next();
+    response.cookies.delete(SESSION_COOKIE);
+    return response;
+  }
 
   if (pathname.startsWith("/admin")) {
     if (!session) {
@@ -46,19 +53,9 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname === "/login" && session) {
-    return NextResponse.redirect(
-      new URL(
-        session.role === "SUPER_ADMIN" ? "/admin" : "/commercial",
-        request.url
-      )
-    );
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
   matcher: ["/admin/:path*", "/commercial/:path*", "/login"],
 };
-
