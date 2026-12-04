@@ -1,9 +1,17 @@
+import os from "os";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import type { DemoDatabase, SafeUser, UserRecord } from "./types";
 
-const DATA_FILE = path.join(process.cwd(), ".demo-data.json");
+const IS_VERCEL = process.env.VERCEL === "1";
+const DATA_FILE = IS_VERCEL
+  ? path.join(os.tmpdir(), "presto-demo-data.json")
+  : path.join(process.cwd(), ".demo-data.json");
+
+const globalForDemo = globalThis as unknown as {
+  __prestoDemoDb?: DemoDatabase;
+};
 
 export function generateId(prefix: string): string {
   return `${prefix}_${crypto.randomBytes(6).toString("hex")}`;
@@ -522,13 +530,18 @@ function createInitialDemoData(): DemoDatabase {
 }
 
 export function readDemoDb(): DemoDatabase {
+  if (globalForDemo.__prestoDemoDb && IS_VERCEL) {
+    return globalForDemo.__prestoDemoDb;
+  }
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, "utf-8");
-      return JSON.parse(raw) as DemoDatabase;
+      const parsed = JSON.parse(raw) as DemoDatabase;
+      globalForDemo.__prestoDemoDb = parsed;
+      return parsed;
     }
   } catch {
-    // Fallback to initial seed if file is corrupted
+    // Fallback to initial seed if file is missing or unreadable
   }
   const initial = createInitialDemoData();
   writeDemoDb(initial);
@@ -536,7 +549,12 @@ export function readDemoDb(): DemoDatabase {
 }
 
 export function writeDemoDb(db: DemoDatabase): void {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf-8");
+  globalForDemo.__prestoDemoDb = db;
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2), "utf-8");
+  } catch {
+    // On read-only serverless filesystems, keep state in memory
+  }
 }
 
 export function resetDemoDb(): DemoDatabase {

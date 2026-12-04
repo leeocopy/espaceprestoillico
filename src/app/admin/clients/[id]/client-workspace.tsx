@@ -902,8 +902,12 @@ export function ClientWorkspace({
             ) : (
               filteredAssets.map((asset) => {
                 const isLocalImage =
-                  asset.fileUrl.startsWith("/uploads/") &&
-                  /\.(png|jpe?g|webp|gif|svg)$/i.test(asset.fileUrl);
+                  (asset.fileUrl.startsWith("/uploads/") &&
+                    /\.(png|jpe?g|webp|gif|svg)$/i.test(asset.fileUrl)) ||
+                  asset.fileUrl.startsWith("data:image/");
+                const isDownloadable =
+                  asset.fileUrl.startsWith("/uploads/") ||
+                  asset.fileUrl.startsWith("data:");
                 return (
                   <Card key={asset.id} className="overflow-hidden">
                     {isLocalImage && (
@@ -932,16 +936,16 @@ export function ClientWorkspace({
                             >
                               {ASSET_TYPE_META[asset.fileType].label}
                             </Badge>
-                            {asset.fileUrl.startsWith("/uploads/") && (
+                            {isDownloadable && (
                               <span className="text-[10px] text-muted-foreground">
-                                Fichier local
+                                Fichier importé
                               </span>
                             )}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
-                        {asset.fileUrl.startsWith("/uploads/") && (
+                        {isDownloadable && (
                           <Button
                             asChild
                             variant="ghost"

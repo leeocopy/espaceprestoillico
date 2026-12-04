@@ -64,8 +64,11 @@ export async function POST(request: Request) {
       );
     }
 
+    const isVercel = process.env.VERCEL === "1";
     const uploadDir = path.join(process.cwd(), "public", "uploads", clientId);
-    await fs.mkdir(uploadDir, { recursive: true });
+    if (!isVercel) {
+      await fs.mkdir(uploadDir, { recursive: true });
+    }
 
     const createdAssets = [];
 
@@ -76,11 +79,21 @@ export async function POST(request: Request) {
       const buffer = Buffer.from(bytes);
       const safeName = sanitizeFilename(file.name) || `fichier_${Date.now()}`;
       const storedFilename = `${Date.now()}-${safeName}`;
-      const filePath = path.join(uploadDir, storedFilename);
 
-      await fs.writeFile(filePath, buffer);
+      let fileUrl: string;
+      if (isVercel) {
+        // Serverless demo fallback: inline data URL for files <= 3MB
+        const mime = file.type || "application/octet-stream";
+        fileUrl =
+          buffer.byteLength <= 3 * 1024 * 1024
+            ? `data:${mime};base64,${buffer.toString("base64")}`
+            : `https://drive.google.com/drive/folders/PrestoIllico_${clientId}`;
+      } else {
+        const filePath = path.join(uploadDir, storedFilename);
+        await fs.writeFile(filePath, buffer);
+        fileUrl = `/uploads/${clientId}/${storedFilename}`;
+      }
 
-      const fileUrl = `/uploads/${clientId}/${storedFilename}`;
       const finalType = detectFileType(file.name, requestedType);
       const asset = {
         id: generateId("ast"),
